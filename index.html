@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Редактор открыток — Студия дизайна</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=Lobster&family=Montserrat:wght@400;600;700;800&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Верхняя панель навигации -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" title="Панель инструментов" aria-label="Открыть панель">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <img src="assets/icons/logo.svg" alt="Логотип" class="brand-logo" />
+          <span class="brand-title">Открытка<span class="brand-accent">Про</span></span>
+        </div>
+        <div class="divider-v"></div>
+        <div class="project-meta">
+          <input type="text" id="projectTitleInput" class="project-title-input" value="Новая открытка" maxlength="60" aria-label="Название проекта" />
+          <span id="saveStatusBadge" class="save-badge saved" title="Статус автосохранения">Сохранено</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="history-controls">
+          <button id="undoBtn" class="icon-btn" title="Отменить (Ctrl+Z)" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button id="redoBtn" class="icon-btn" title="Повторить (Ctrl+Y)" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="format-switcher" role="group" aria-label="Формат открытки">
+          <button type="button" class="format-btn active" data-format="square" title="Квадратный формат (720×720)">
+            <span class="format-icon square-icon"></span>
+            <span>Квадрат</span>
+          </button>
+          <button type="button" class="format-btn" data-format="horizontal" title="Горизонтальный формат (920×640)">
+            <span class="format-icon horiz-icon"></span>
+            <span>Горизонтальный</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="clearCanvasBtn" class="btn btn-ghost-danger" title="Очистить рабочую область">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Очистить</span>
+        </button>
+        <button id="saveProjectBtn" class="btn btn-secondary" title="Сохранить проект">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Сохранить</span>
+        </button>
+        <button id="shareBtn" class="btn btn-secondary" title="Создать ссылку на открытку">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Поделиться</span>
+        </button>
+        <button id="openExportModalBtn" class="btn btn-primary" title="Скачать готовую открытку">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Скачать</span>
+        </button>
+        <button id="mobileLayersBtn" class="icon-btn mobile-only" title="Слои и свойства" aria-label="Слои">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная рабочая область -->
+    <main class="workspace">
+      <aside class="sidebar-rail" id="sidebarRail">
+        <button class="rail-tab active" data-tab="templates" title="Готовые шаблоны">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          <span>Шаблоны</span>
+        </button>
+        <button class="rail-tab" data-tab="text" title="Добавить и настроить текст">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Текст</span>
+        </button>
+        <button class="rail-tab" data-tab="elements" title="Декоративные элементы">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>Элементы</span>
+        </button>
+        <button class="rail-tab" data-tab="background" title="Фон и загрузка фото">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Фон</span>
+        </button>
+        <button class="rail-tab" data-tab="projects" title="Сохранённые открытки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Мои открытки</span>
+        </button>
+      </aside>
+
+      <section class="tool-drawer" id="toolDrawer">
+        <div class="drawer-header">
+          <h2 id="drawerTitle">Готовые шаблоны</h2>
+          <button id="closeDrawerBtn" class="icon-btn mobile-only" aria-label="Закрыть панель">✕</button>
+        </div>
+
+        <div class="drawer-pane active" id="pane-templates">
+          <p class="drawer-hint">Выберите дизайн — шаблон полностью применится к холсту и останется доступным для редактирования.</p>
+          <div id="templatesGrid" class="templates-grid"></div>
+        </div>
+
+        <div class="drawer-pane" id="pane-text">
+          <div class="action-stack">
+            <button id="addHeadingBtn" class="btn btn-primary btn-block">+ Добавить заголовок</button>
+            <button id="addSubheadingBtn" class="btn btn-secondary btn-block">+ Добавить подзаголовок</button>
+            <button id="addBodyTextBtn" class="btn btn-secondary btn-block">+ Добавить основной текст</button>
+          </div>
+
+          <div class="control-group mt-16">
+            <label class="control-label">Готовые текстовые связки</label>
+            <div class="preset-texts">
+              <button type="button" class="preset-text-card" data-text="С Днём Рождения!" data-font="Lobster" data-size="54" data-color="#d946ef">
+                <span style="font-family:'Lobster',cursive;font-size:18px;color:#d946ef;">С Днём Рождения!</span>
+              </button>
+              <button type="button" class="preset-text-card" data-text="Люблю тебя бесконечно" data-font="Bad Script" data-size="44" data-color="#e11d48">
+                <span style="font-family:'Bad Script',cursive;font-size:18px;color:#e11d48;">Люблю тебя бесконечно</span>
+              </button>
+              <button type="button" class="preset-text-card" data-text="Приглашаем на свадьбу" data-font="Cormorant Garamond" data-size="48" data-color="#78350f">
+                <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#78350f;">Приглашаем на свадьбу</span>
+              </button>
+              <button type="button" class="preset-text-card" data-text="Счастья, тепла и вдохновения!" data-font="Montserrat" data-size="34" data-color="#1e293b">
+                <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#1e293b;">Счастья, тепла и вдохновения!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-pane" id="pane-elements">
+          <p class="drawer-hint">Нажмите на элемент, чтобы добавить его на открытку. Вы можете изменять размер, цвет и поворачивать декор.</p>
+          <div id="elementsGrid" class="elements-grid"></div>
+        </div>
+
+        <div class="drawer-pane" id="pane-background">
+          <div class="control-group">
+            <label class="control-label">Однотонный цвет фона</label>
+            <div class="color-swatches" id="bgColorSwatches"></div>
+            <div class="color-picker-row mt-8">
+              <input type="color" id="bgColorPicker" value="#ffffff" />
+              <span class="color-hex" id="bgColorHex">#FFFFFF</span>
+            </div>
+          </div>
+
+          <div class="control-group mt-16">
+            <label class="control-label">Дизайнерские градиенты</label>
+            <div class="gradient-swatches" id="bgGradientSwatches"></div>
+          </div>
+
+          <div class="control-group mt-16">
+            <label class="control-label">Своё изображение или фото</label>
+            <label class="upload-box" for="customImageInput">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Загрузить фото на открытку</span>
+              <small>PNG, JPG, WebP (сохраняется в IndexedDB)</small>
+            </label>
+            <input type="file" id="customImageInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+          </div>
+        </div>
+
+        <div class="drawer-pane" id="pane-projects">
+          <button id="createNewProjectBtn" class="btn btn-primary btn-block mb-12">+ Создать новую открытку</button>
+          <div id="projectsList" class="projects-list"></div>
+        </div>
+      </section>
+
+      <section class="canvas-stage" id="canvasStage">
+        <div class="canvas-toolbar-hint">
+          <span>Подсказка: перетаскивайте объекты мышью, тяните за маркеры для масштаба, за верхнюю ручку — для поворота. <strong>Ctrl+клик</strong> — групповое выделение.</span>
+        </div>
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="postcardCanvas"></canvas>
+        </div>
+        <div class="zoom-controls">
+          <button id="zoomOutBtn" class="icon-btn" title="Уменьшить масштаб">−</button>
+          <span id="zoomLevelLabel">100%</span>
+          <button id="zoomInBtn" class="icon-btn" title="Увеличить масштаб">+</button>
+          <button id="zoomFitBtn" class="btn-mini" title="Вписать в экран">По экрану</button>
+        </div>
+      </section>
+
+      <aside class="right-panel" id="rightPanel">
+        <div class="right-panel-header mobile-only">
+          <h3>Настройки и слои</h3>
+          <button id="closeRightPanelBtn" class="icon-btn">✕</button>
+        </div>
+
+        <div class="panel-section" id="objectPropertiesSection">
+          <div class="panel-section-header">
+            <h3>Свойства объекта</h3>
+            <button id="deleteSelectedBtn" class="icon-btn danger" title="Удалить (Delete)" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+
+          <div id="noSelectionPlaceholder" class="empty-props">
+            Выберите элемент на холсте или в списке слоёв, чтобы изменить его параметры.
+          </div>
+
+          <div id="activeObjectControls" class="props-form hidden">
+            <div id="textOnlyControls" class="hidden">
+              <div class="control-group">
+                <label class="control-label" for="textContentInput">Текст надписи</label>
+                <textarea id="textContentInput" rows="2" class="form-control" placeholder="Введите текст..."></textarea>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="fontFamilySelect">Шрифт</label>
+                <select id="fontFamilySelect" class="form-control">
+                  <option value="Montserrat">Montserrat (Современный)</option>
+                  <option value="Playfair Display">Playfair Display (Классика)</option>
+                  <option value="Cormorant Garamond">Cormorant Garamond (Элегантный)</option>
+                  <option value="Lobster">Lobster (Праздничный)</option>
+                  <option value="Bad Script">Bad Script (Рукописный)</option>
+                  <option value="Pacifico">Pacifico (Мягкий)</option>
+                  <option value="Roboto">Roboto (Строгий)</option>
+                  <option value="Inter">Inter (Минимализм)</option>
+                </select>
+              </div>
+
+              <div class="control-row">
+                <div class="control-group">
+                  <label class="control-label" for="fontSizeInput">Размер (px)</label>
+                  <input type="number" id="fontSizeInput" class="form-control" min="10" max="200" value="36" />
+                </div>
+                <div class="control-group">
+                  <label class="control-label">Выравнивание</label>
+                  <div class="btn-group" id="textAlignGroup">
+                    <button type="button" class="btn-toggle" data-align="left" title="По левому краю">L</button>
+                    <button type="button" class="btn-toggle active" data-align="center" title="По центру">C</button>
+                    <button type="button" class="btn-toggle" data-align="right" title="По правому краю">R</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group" id="objectColorGroup">
+              <label class="control-label" for="objectColorPicker">Цвет элемента</label>
+              <div class="color-picker-row">
+                <input type="color" id="objectColorPicker" value="#1e293b" />
+                <span class="color-hex" id="objectColorHex">#1E293B</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="label-between">
+                <label class="control-label" for="objectScaleRange">Масштаб</label>
+                <span class="range-val" id="objectScaleVal">100%</span>
+              </div>
+              <input type="range" id="objectScaleRange" min="10" max="300" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-between">
+                <label class="control-label" for="objectAngleRange">Поворот</label>
+                <span class="range-val" id="objectAngleVal">0°</span>
+              </div>
+              <input type="range" id="objectAngleRange" min="-180" max="180" value="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-between">
+                <label class="control-label" for="objectOpacityRange">Непрозрачность</label>
+                <span class="range-val" id="objectOpacityVal">100%</span>
+              </div>
+              <input type="range" id="objectOpacityRange" min="10" max="100" value="100" />
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Порядок наложения</label>
+              <div class="layer-order-btns">
+                <button type="button" id="bringForwardBtn" class="btn btn-secondary btn-sm" title="Переместить выше">↑ Выше</button>
+                <button type="button" id="sendBackwardBtn" class="btn btn-secondary btn-sm" title="Переместить ниже">↓ Ниже</button>
+                <button type="button" id="duplicateObjBtn" class="btn btn-secondary btn-sm" title="Дублировать">Копия</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section layers-section">
+          <div class="panel-section-header">
+            <h3>Слои <span id="layersCountBadge" class="badge-count">0</span></h3>
+          </div>
+          <div id="layersList" class="layers-list">
+            <div class="empty-layers">На открытке пока нет слоёв</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Модальное окно экспорта -->
+  <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="exportModalTitle">Скачать готовую открытку</h3>
+        <button type="button" class="icon-btn" data-close-modal="exportModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Выберите формат изображения. Рамки выделения и интерфейс редактора автоматически исключаются при экспорте.</p>
+        <div class="export-formats-grid" id="exportFormatOptions">
+          <label class="export-format-card selected">
+            <input type="radio" name="exportFormat" value="png" checked />
+            <strong>PNG</strong>
+            <span>Максимальное качество, без потерь</span>
+          </label>
+          <label class="export-format-card">
+            <input type="radio" name="exportFormat" value="webp" />
+            <strong>WebP</strong>
+            <span>Современный формат, компактный размер</span>
+          </label>
+          <label class="export-format-card">
+            <input type="radio" name="exportFormat" value="jpeg" />
+            <strong>JPEG</strong>
+            <span>Универсальный стандарт с плотным фоном</span>
+          </label>
+          <label class="export-format-card">
+            <input type="radio" name="exportFormat" value="jpg" />
+            <strong>JPG</strong>
+            <span>Совместимый формат для печати и соцсетей</span>
+          </label>
+        </div>
+
+        <div class="control-group mt-16">
+          <label class="control-label" for="exportMultiplierSelect">Разрешение (качество)</label>
+          <select id="exportMultiplierSelect" class="form-control">
+            <option value="1">Стандартное (1x)</option>
+            <option value="2" selected>Высокое качество (2x — рекомендуется)</option>
+            <option value="3">Для печати (3x)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="exportModal">Отмена</button>
+        <button type="button" id="confirmDownloadBtn" class="btn btn-primary">Скачать файл</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения действия -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Подтверждение</h3>
+        <button type="button" class="icon-btn" id="confirmCancelX">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="modal-desc"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-danger" id="confirmAcceptBtn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Баннер просмотра открытки по ссылке -->
+  <div id="sharedViewBanner" class="shared-banner hidden">
+    <span>Вы открыли открытку по общей ссылке. Вы можете скачать её или отредактировать под себя.</span>
+    <div class="shared-banner-actions">
+      <button id="sharedDownloadBtn" class="btn btn-primary btn-sm">Скачать</button>
+      <button id="sharedEditBtn" class="btn btn-secondary btn-sm">Редактировать копию</button>
+    </div>
+  </div>
+
+  <!-- Контейнер всплывающих уведомлений -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+</body>
+</html>
